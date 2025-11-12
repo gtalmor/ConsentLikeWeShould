@@ -1,0 +1,20 @@
+{
+  "name": "consent-like-we-should",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Consent management platform with Vite frontend and Node backend",
+  "scripts": {
+    "dev:server": "npm run dev --prefix server",
+    "dev:frontend": "npm run dev --prefix frontend",
+    "build:server": "npm run build --prefix server",
+    "build:frontend": "npm run build --prefix frontend"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "workspaces": [
+    "frontend",
+    "server"
+  ]
+}
