@@ -11,12 +11,22 @@ import {
   createConsent,
   createConsentVersion,
   deactivateConsentVersion,
+  deleteConsent,
   listConsents,
   publishConsentVersion,
+  updateConsentDetails,
+  updateDraftVersion,
 } from "../services/consentService";
 import { ConsentVersionModel } from "../models/ConsentVersion";
 
 const router = Router();
+
+const localizationSchema = z.object({
+  language: z.string().min(2),
+  html: z.string().min(1).optional(),
+  label: z.string().min(1).optional(),
+  description: z.string().optional(),
+});
 
 router.use(adminAuth);
 
@@ -99,14 +109,7 @@ router.get("/consents/:id/versions", async (req, res, next) => {
 
 router.post("/consents/:id/versions", async (req, res, next) => {
   const schema = z.object({
-    localizations: z
-      .array(
-        z.object({
-          language: z.string().min(2),
-          html: z.string().min(1),
-        }),
-      )
-      .min(1),
+    localizations: z.array(localizationSchema).min(1),
     metadata: z.record(z.string(), z.any()).optional(),
   });
 
@@ -148,5 +151,52 @@ router.post(
     }
   },
 );
+
+router.patch("/consents/:id/versions/:versionId", async (req, res, next) => {
+  const schema = z.object({
+    localizations: z.array(localizationSchema).min(1),
+    metadata: z.record(z.string(), z.any()).optional(),
+  });
+
+  try {
+    const payload = schema.parse(req.body);
+    const version = await updateDraftVersion(
+      req.params.id,
+      req.params.versionId,
+      payload,
+    );
+    res.json(version);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.patch("/consents/:id", async (req, res, next) => {
+  const schema = z
+    .object({
+      name: z.string().min(3).optional(),
+      description: z.string().optional(),
+    })
+    .refine((data) => data.name || data.description !== undefined, {
+      message: "Provide at least one field to update",
+    });
+
+  try {
+    const payload = schema.parse(req.body);
+    const consent = await updateConsentDetails(req.params.id, payload);
+    res.json(consent);
+  } catch (error) {
+    next(error);
+  }
+});
+
+router.delete("/consents/:id", async (req, res, next) => {
+  try {
+    const consent = await deleteConsent(req.params.id);
+    res.json(consent);
+  } catch (error) {
+    next(error);
+  }
+});
 
 export default router;

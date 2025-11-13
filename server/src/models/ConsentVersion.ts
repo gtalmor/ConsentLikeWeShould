@@ -16,7 +16,9 @@ export interface ConsentVersionDocument extends Document {
 const LocalizationSchema = new Schema<Localization>(
   {
     language: { type: String, required: true },
-    html: { type: String, required: true },
+    html: { type: String },
+    label: { type: String },
+    description: { type: String },
   },
   { _id: false },
 );

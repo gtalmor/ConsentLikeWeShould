@@ -26,11 +26,17 @@ type CreateConsentInput = {
   type: ConsentType;
 };
 
+type UpdateConsentInput = {
+  name?: string | undefined;
+  description?: string | null | undefined;
+};
+
 type CreateConsentVersionInput = {
   localizations: Localization[];
   metadata?: Record<string, unknown> | undefined;
 };
 
+type UpdateConsentVersionInput = CreateConsentVersionInput;
 type UserResponseInput = {
   consentId: string;
   versionId: string;
@@ -39,11 +45,17 @@ type UserResponseInput = {
 };
 
 export const createConsent = async (input: CreateConsentInput) => {
-  const slug = toSlug(input.name);
+  const slug = `${input.type}-${toSlug(input.name)}`;
 
-  const existing = await ConsentModel.findOne({ slug });
+  const existing = await ConsentModel.findOne({
+    slug,
+    type: input.type,
+  });
   if (existing) {
-    throw createHttpError(409, "Consent with similar name already exists");
+    throw createHttpError(
+      409,
+      "Consent with the same name already exists for this category",
+    );
   }
 
   const defaults = consentTypeDefaults[input.type];
@@ -55,11 +67,69 @@ export const createConsent = async (input: CreateConsentInput) => {
   });
 };
 
-export const listConsents = async () =>
-  ConsentModel.find()
+export const listConsents = async () => {
+  const consents = await ConsentModel.find()
     .populate("activeVersion")
     .sort({ createdAt: -1 })
     .lean();
+
+  const consentIds = consents.map((consent) => consent._id);
+  const usageCounts = await UserConsentModel.aggregate<{ _id: Types.ObjectId; total: number }>([
+    { $match: { consent: { $in: consentIds } } },
+    { $group: { _id: "$consent", total: { $sum: 1 } } },
+  ]);
+
+  const usageMap = usageCounts.reduce<Record<string, number>>((acc, entry) => {
+    acc[String(entry._id)] = entry.total;
+    return acc;
+  }, {});
+
+  return consents.map((consent) => ({
+    ...consent,
+    canDelete:
+      !consent.activeVersion &&
+      (usageMap[String(consent._id)] ?? 0) === 0,
+  }));
+};
+
+const normalizeLocalizationPayload = (
+  consentType: ConsentType,
+  localizations: Localization[],
+) => {
+  return localizations.map((loc, index) => {
+    const language = loc.language?.trim();
+    if (!language) {
+      throw createHttpError(
+        400,
+        `Localization #${index + 1} is missing a language code`,
+      );
+    }
+
+    if (consentType === ConsentType.ATTRIBUTE) {
+      const label = loc.label?.trim();
+      if (!label) {
+        throw createHttpError(
+          400,
+          "Attribute localizations must include a label",
+        );
+      }
+      return {
+        language,
+        label,
+        description: loc.description?.trim() || null,
+      };
+    }
+
+    const html = loc.html?.trim();
+    if (!html) {
+      throw createHttpError(
+        400,
+        "Document and legal binding localizations require HTML content",
+      );
+    }
+    return { language, html };
+  });
+};
 
 export const createConsentVersion = async (
   consentId: string,
@@ -78,17 +148,76 @@ export const createConsentVersion = async (
     throw createHttpError(404, "Consent not found");
   }
 
+  if (
+    consent.type === ConsentType.ATTRIBUTE &&
+    consent.latestVersionNumber >= 1
+  ) {
+    throw createHttpError(
+      400,
+      "Attributes support a single definition. Edit the existing entry instead of creating a new version.",
+    );
+  }
+
+  const normalizedLocalizations = normalizeLocalizationPayload(
+    consent.type,
+    input.localizations,
+  );
+
   const versionNumber = consent.latestVersionNumber + 1;
   const version = await ConsentVersionModel.create({
     consent: consent._id,
     versionNumber,
-    localizations: input.localizations,
+    localizations: normalizedLocalizations,
     metadata: input.metadata,
     status: ConsentVersionStatus.DRAFT,
   });
 
   consent.latestVersionNumber = versionNumber;
   await consent.save();
+
+  return version;
+};
+
+export const updateDraftVersion = async (
+  consentId: string,
+  versionId: string,
+  input: UpdateConsentVersionInput,
+) => {
+  if (!Types.ObjectId.isValid(consentId) || !Types.ObjectId.isValid(versionId)) {
+    throw createHttpError(400, "IDs provided are not valid");
+  }
+
+  if (!input.localizations?.length) {
+    throw createHttpError(400, "At least one localization entry is required");
+  }
+
+  const consent = await ConsentModel.findById(consentId);
+  if (!consent) {
+    throw createHttpError(404, "Consent not found");
+  }
+
+  const version = await ConsentVersionModel.findOne({
+    _id: versionId,
+    consent: consentId,
+  });
+
+  if (!version) {
+    throw createHttpError(404, "Version not found");
+  }
+
+  if (
+    consent.type !== ConsentType.ATTRIBUTE &&
+    version.status !== ConsentVersionStatus.DRAFT
+  ) {
+    throw createHttpError(400, "Only draft versions can be edited");
+  }
+
+  version.localizations = normalizeLocalizationPayload(
+    consent.type,
+    input.localizations,
+  );
+  version.metadata = input.metadata ?? null;
+  await version.save();
 
   return version;
 };
@@ -181,6 +310,91 @@ export const listActiveConsentVersions = async () =>
     .sort({ versionNumber: -1 })
     .lean();
 
+export const updateConsentDetails = async (
+  consentId: string,
+  input: UpdateConsentInput,
+) => {
+  if (!Types.ObjectId.isValid(consentId)) {
+    throw createHttpError(400, "Consent ID is not valid");
+  }
+
+  const consent = await ConsentModel.findById(consentId);
+  if (!consent) {
+    throw createHttpError(404, "Consent not found");
+  }
+
+  if (input.name && input.name.trim() && input.name.trim() !== consent.name) {
+    const constraintsViolation = consent.activeVersion
+      ? "Cannot rename consent while a version is active"
+      : false;
+    if (constraintsViolation) {
+      throw createHttpError(400, constraintsViolation);
+    }
+    const usageCount = await UserConsentModel.countDocuments({ consent: consentId });
+    if (usageCount > 0) {
+      throw createHttpError(
+        400,
+        "Cannot rename consent after users have signed it",
+      );
+    }
+    const candidateSlug = `${consent.type}-${toSlug(input.name)}`;
+    const existing = await ConsentModel.findOne({
+      slug: candidateSlug,
+      type: consent.type,
+      _id: { $ne: consentId },
+    });
+    if (existing) {
+      throw createHttpError(
+        409,
+        "Another consent already uses that name in this category",
+      );
+    }
+    consent.name = input.name.trim();
+    consent.slug = candidateSlug;
+  }
+
+  if (input.description !== undefined) {
+    const trimmed = input.description?.trim();
+    consent.set("description", trimmed || undefined);
+  }
+
+  await consent.save();
+  return consent;
+};
+
+export const deleteConsent = async (consentId: string) => {
+  if (!Types.ObjectId.isValid(consentId)) {
+    throw createHttpError(400, "Consent ID is not valid");
+  }
+
+  const consent = await ConsentModel.findById(consentId);
+  if (!consent) {
+    throw createHttpError(404, "Consent not found");
+  }
+
+  const activeVersionExists = await ConsentVersionModel.exists({
+    consent: consentId,
+    status: ConsentVersionStatus.ACTIVE,
+  });
+
+  if (activeVersionExists) {
+    throw createHttpError(400, "Cannot delete consent while an active version exists");
+  }
+
+  const usageCount = await UserConsentModel.countDocuments({ consent: consentId });
+  if (usageCount > 0) {
+    throw createHttpError(
+      400,
+      "Cannot delete consent that has been accepted by users",
+    );
+  }
+
+  await ConsentVersionModel.deleteMany({ consent: consentId });
+  await ConsentModel.findByIdAndDelete(consentId);
+
+  return consent;
+};
+
 export const recordUserResponse = async (input: UserResponseInput) => {
   const consent = await ConsentModel.findById(input.consentId);
   if (!consent) {
@@ -239,7 +453,7 @@ export const recordUserResponse = async (input: UserResponseInput) => {
   return record;
 };
 
-type ConsentSummary = {
+export type ConsentSummary = {
   consentId: string;
   consentName: string;
   consentType: ConsentType;
@@ -320,5 +534,62 @@ export const getUserConsentSummary = async (userId: string) => {
     pendingOptional,
     accepted,
     declined,
+  };
+};
+
+export const getPendingConsentsByType = async (userId: string) => {
+  if (!userId?.trim()) {
+    throw createHttpError(400, "User ID is required");
+  }
+
+  const summary = await getUserConsentSummary(userId);
+  const pendingByType: Record<ConsentType, ConsentSummary[]> = {
+    [ConsentType.DOCUMENT]: [],
+    [ConsentType.ATTRIBUTE]: [],
+    [ConsentType.LEGAL_BINDING]: [],
+  };
+
+  [...summary.pendingMandatory, ...summary.pendingOptional].forEach((item) => {
+    pendingByType[item.consentType]?.push(item);
+  });
+
+  return {
+    userId,
+    pendingByType,
+  };
+};
+
+export const listAttributeSigners = async (consentId: string) => {
+  if (!Types.ObjectId.isValid(consentId)) {
+    throw createHttpError(400, "Consent ID is not valid");
+  }
+
+  const consent = await ConsentModel.findById(consentId);
+  if (!consent) {
+    throw createHttpError(404, "Consent not found");
+  }
+
+  if (consent.type !== ConsentType.ATTRIBUTE) {
+    throw createHttpError(400, "Only attribute consents support this operation");
+  }
+
+  const records = await UserConsentModel.find({
+    consent: consent._id,
+    status: UserConsentStatus.ACCEPTED,
+  })
+    .sort({ signedAt: -1 })
+    .lean();
+
+  return {
+    consentId: String(consent._id),
+    consentName: consent.name,
+    signers: records.map((record) => ({
+      userId: record.userId,
+      consentVersion: record.consentVersion?.toString(),
+      signedAt: record.signedAt,
+      lastUpdated: record.updatedAt,
+      immutable: record.immutable,
+      mandatory: record.mandatory,
+    })),
   };
 };

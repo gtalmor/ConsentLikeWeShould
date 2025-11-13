@@ -1,9 +1,11 @@
 import express from "express";
 import cors from "cors";
 import createHttpError from "http-errors";
+import swaggerUi from "swagger-ui-express";
 import adminRouter from "./routes/admin";
 import publicRouter from "./routes/public";
 import { env } from "./config/env";
+import openApiSpec from "./docs/openapi";
 
 const app = express();
 
@@ -13,6 +15,8 @@ app.use(express.json({ limit: "1mb" }));
 app.get("/health", (_req, res) => {
   res.json({ status: "ok", timestamp: new Date().toISOString() });
 });
+
+app.use("/docs", swaggerUi.serve, swaggerUi.setup(openApiSpec));
 
 app.use("/admin", adminRouter);
 app.use("/api", publicRouter);

@@ -4,6 +4,7 @@
   "private": true,
   "description": "Consent management platform with Vite frontend and Node backend",
   "scripts": {
+    "dev": "concurrently -n server,frontend -c magenta,cyan \"npm:dev:server\" \"npm:dev:frontend\"",
     "dev:server": "npm run dev --prefix server",
     "dev:frontend": "npm run dev --prefix frontend",
     "build:server": "npm run build --prefix server",
@@ -16,5 +17,8 @@
   "workspaces": [
     "frontend",
     "server"
-  ]
+  ],
+  "devDependencies": {
+    "concurrently": "^9.2.1"
+  }
 }

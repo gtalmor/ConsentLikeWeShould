@@ -17,5 +17,7 @@ export enum UserConsentStatus {
 
 export type Localization = {
   language: string;
-  html: string;
+  html?: string | null | undefined;
+  label?: string | null | undefined;
+  description?: string | null | undefined;
 };

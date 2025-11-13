@@ -4,7 +4,7 @@ Consent management platform with a Vite-powered admin cockpit and a Node/Express
 
 ### Project layout
 
-- `frontend/` – Vite + React (TypeScript) shell for the admin experience. Currently documents requirements while backend APIs are wired up.
+- `frontend/` – Vite + React (TypeScript) admin cockpit for creating consents, versions, and API keys.
 - `server/` – Express + TypeScript REST API that handles consent templates, versioning, API keys, and user consent state.
 - MongoDB – run your existing Docker container with `admin:admin123` creds (DB name `consent-db`).
 
@@ -17,12 +17,18 @@ Consent management platform with a Vite-powered admin cockpit and a Node/Express
 cp server/.env.example server/.env
 # edit ADMIN_TOKEN if needed
 
-# 3. Install dependencies (runs once)
+# 3. Configure the frontend admin token
+cp frontend/.env.example frontend/.env
+# set VITE_ADMIN_TOKEN to match server ADMIN_TOKEN
+
+# 4. Install dependencies (runs once)
 npm install
 
-# 4. Run services
-npm run dev:server      # Express API on http://localhost:4000
-npm run dev:frontend    # Vite dev server on http://localhost:5173
+# 5. Run services (hot reload)
+npm run dev             # Runs server + frontend with auto-reload
+# or separately
+# npm run dev:server
+# npm run dev:frontend
 ```
 
 ### Backend highlights
@@ -43,19 +49,26 @@ npm run dev:frontend    # Vite dev server on http://localhost:5173
 | `POST /admin/api-keys` | Generate hashed API key (response returns plaintext once) | `x-admin-token` |
 | `GET /admin/api-keys` | List/review key usage | `x-admin-token` |
 | `POST /admin/consents` | Create a consent template | `x-admin-token` |
+| `PATCH /admin/consents/:id` | Update consent name/description | `x-admin-token` |
+| `DELETE /admin/consents/:id` | Remove consent (no active versions/users) | `x-admin-token` |
 | `POST /admin/consents/:id/versions` | Add localized draft version | `x-admin-token` |
+| `PATCH /admin/consents/:id/versions/:versionId` | Update draft localizations/metadata | `x-admin-token` |
 | `POST /admin/consents/:id/versions/:versionId/publish` | Activate a version | `x-admin-token` |
 | `POST /admin/consents/:id/versions/:versionId/deactivate` | Move version back to draft and fallback | `x-admin-token` |
 | `GET /api/consents/active` | Fetch active versions + localizations | `x-api-key` |
 | `POST /api/consents/:id/versions/:versionId/respond` | Accept / decline (attributes only) on behalf of a user | `x-api-key` |
 | `GET /api/users/:userId/consents/summary` | See outstanding docs & history | `x-api-key` |
 
-### Frontend status
+### Frontend capabilities
 
-The Vite shell documents scopes and future UI hooks. Once the backend endpoints stabilize we can replace the static copy with live components (consent catalog, draft editor, API key issuance, etc.).
+- **Consent templates** – Create Document, Attribute, and Legal Binding records. Each template shows mandatory/immutable flags derived from the backend.
+- **Localized versions** – Draft multiple locale rows per version (language + HTML), attach optional metadata JSON, and publish/deactivate versions with one click.
+- **API key management** – Issue labeled keys, copy the plaintext once, and revoke compromised keys. Active vs revoked keys are separated for quicker audits.
+- **Inline feedback** – Errors from the backend bubble up via dismissible toasts; missing admin tokens trigger a warning banner.
+- **Hot reload** – `npm run dev` starts both the Express API (via ts-node-dev) and the Vite frontend with filesystem watch/reload.
 
 ### Next steps
 
-1. Build UI forms that call the admin endpoints for consents and versions.
-2. Add integration tests around version publication and user summary flows.
-3. Expand summaries to include per-language metadata and audit exports.
+1. Add an admin view for per-user consent summaries (proxying `/api/users/:id/consents/summary` with an API key).
+2. Surface localized HTML previews / diffing before publishing a new version.
+3. Introduce integration tests that exercise the publish/deactivate + user response flows end to end.
