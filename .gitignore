@@ -7,3 +7,5 @@
 **/.next
 **/out
 package-lock.json
+frontend/.env.example
+server/.env.example
