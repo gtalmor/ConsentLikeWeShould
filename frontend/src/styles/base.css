@@ -34,3 +34,9 @@ select {
   font: inherit;
   color: inherit;
 }
+
+#root {
+  width: 100%;
+  margin: 0;
+  padding: 2rem 1.5rem 4rem;
+}
