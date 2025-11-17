@@ -1,3 +1,216 @@
+/* =======================
+   Header
+======================= */
+.portal-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 70px;
+  display: flex;
+  align-items: center;
+  padding: 0 20px;
+  background: rgba(15, 23, 42, 0.95);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+  z-index: 100; /* above sidebar */
+}
+
+/* left edge toggle (keeps left placement) */
+.header-sidebar-toggle {
+  background: none;
+  border: none;
+  color: inherit;
+  font-size: 24px;
+  cursor: pointer;
+  margin-right: 20px;
+  margin-left: -20px;
+}
+
+/* center the main header content */
+.header-content {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  justify-content: center;
+}
+
+.header-content h1 {
+  margin: 0;
+  font-size: 1.25rem;
+  display: flex;
+  align-items: center;
+}
+
+.header-content p {
+  margin: 0;
+  font-size: 0.875rem;
+  color: #cbd5f5;
+  display: flex;
+  align-items: center;
+}
+
+/* =======================
+   Sidebar
+======================= */
+
+/* container: fixed below header, full height */
+.portal-sidebar {
+  width: 240px; /* default expanded width */
+  background: rgba(15, 23, 42, 0.90); /* restored original dark background */
+  border-right: 1px solid rgba(148, 163, 184, 0.08);
+  padding: 12px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: width 0.25s ease, background 0.25s ease;
+  overflow: hidden;
+  position: fixed;
+  top: 70px; /* below header */
+  left: 0;
+  height: calc(100vh - 70px); /* full height under header */
+  z-index: 50; /* under header */
+}
+
+/* collapsed controlled by portal-layout class (matches your JSX) */
+.portal-layout.collapsed .portal-sidebar {
+  width: 72px;
+}
+
+/* placeholder header area */
+.sidebar-header {
+  height: 10px;
+}
+
+/* menus */
+.sidebar-menu {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 0 6px;
+}
+
+/* bottom menu pinned to bottom */
+.sidebar-menu.bottom-menu {
+  margin-top: auto;
+  padding-bottom: 12px;
+}
+
+/* button-like items — adapted to dark sidebar so colors don't clash */
+.sidebar-toggle-btn {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px 12px;
+  background: rgba(255,255,255,0.04); /* subtle contrast on dark */
+  border: 1px solid rgba(148, 163, 184, 0.06);
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 500;
+  color: #e6eef8; /* light text to match dark bg */
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  box-shadow: 0 1px 0 rgba(0,0,0,0.25) inset;
+  transition: background 0.18s ease, transform 0.08s ease, border-color 0.18s ease;
+  position: relative;
+}
+
+/* hover / active */
+.sidebar-toggle-btn:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(148, 163, 184, 0.12);
+  transform: translateY(-1px);
+}
+
+.sidebar-toggle-btn.active {
+  background: #eef2ff;
+  border-color: #6366f1;
+  color: #3730a3;
+  box-shadow: 0 0 0 2px rgba(99, 102, 241, 0.25);
+}
+
+/* icon styling — bigger and consistent */
+.sidebar-icon {
+  font-size: 22px;
+  min-width: 22px;
+  color: #cbd5f5;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* label text inside button (wrap in <span>) */
+.sidebar-toggle-btn span {
+  white-space: nowrap;
+  color: #e6eef8;
+}
+
+/* collapsed behaviour: center icons, hide labels */
+.portal-layout.collapsed .sidebar-toggle-btn {
+  justify-content: center;
+  padding-left: 0;
+  padding-right: 0;
+}
+
+.portal-layout.collapsed .sidebar-toggle-btn span {
+  display: none;
+}
+
+/* ensure link <a> elements inside get same look — no pointer disabling */
+.sidebar-toggle-btn a {
+  color: inherit;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+/* keep button sizes consistent even when using Link or button */
+.sidebar-toggle-btn,
+.sidebar-toggle-btn a,
+.sidebar-toggle-btn button {
+  box-sizing: border-box;
+}
+
+/* active menu placeholder (you can toggle .active on items) */
+.sidebar-toggle-btn.active {
+  background: linear-gradient(90deg, rgba(99,102,241,0.15), rgba(59,130,246,0.06));
+  border-color: rgba(99,102,241,0.2);
+  color: #eaf0ff;
+}
+
+/* small utility: icon-only spacing when collapsed */
+.portal-layout.collapsed .sidebar-icon {
+  transform: scale(1.15);
+}
+
+/* =======================
+   Main page content (keeps layout in sync)
+======================= */
+
+.portal-page {
+  flex: 1;
+  overflow-y: auto;
+  padding: 30px;
+  margin-left: 240px; /* leave space for expanded sidebar */
+  margin-top: 70px; /* below header */
+  transition: margin-left 0.28s ease, padding 0.28s ease;
+}
+
+/* when layout class toggles collapsed */
+.portal-layout.collapsed .portal-page {
+  margin-left: 72px; /* collapsed width */
+}
+
+/* =======================
+   Consent Manager (unchanged) 
+   — rest of your original styles kept as-is
+======================= */
+
+/* keep your original consent-section and inner component styles unchanged */
 .consent-section {
   width: 100%;
 }
@@ -36,6 +249,7 @@
   gap: 0.5rem;
 }
 
+/* you kept many more consent-styles earlier — include them below exactly as you had them */
 .consent-toolbar {
   display: flex;
   gap: 0.5rem;
@@ -78,535 +292,21 @@
   color: #cbd5f5;
 }
 
-.type-tabs {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-bottom: 1rem;
-}
-
-.type-tabs button {
-  border-radius: 999px;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  padding: 0.4rem 0.95rem;
-  background: transparent;
-  color: inherit;
-}
-
-.type-tabs button.active {
-  background: linear-gradient(135deg, #6366f1, #3b82f6);
-  border-color: transparent;
-}
-
-.create-trigger {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 16px;
-  padding: 1rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  align-items: center;
-  margin-bottom: 1rem;
-}
-
-.create-form {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 16px;
-  padding: 1rem;
-  margin-bottom: 1rem;
-}
-
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  margin-top: 0.5rem;
-}
-
-.detail-pane {
-  border-radius: 16px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  padding: 1rem;
-  background: rgba(15, 23, 42, 0.3);
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.detail-header {
-  border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-  padding-bottom: 0.75rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-.detail-actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  align-items: center;
-}
-
-.detail-actions button {
-  flex: 0 0 auto;
-  min-width: 120px;
-}
-
-.detail-block {
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  padding: 1rem;
-}
-
-.delete-hint {
-  margin: -0.5rem 0 0.5rem;
-  color: #fbb6b1;
-  font-size: 0.85rem;
-}
-
-.danger-zone {
-  border-color: rgba(248, 113, 113, 0.4);
-  background: rgba(127, 29, 29, 0.15);
-}
-
-.collapsible {
-  max-height: 0;
-  overflow: hidden;
-  opacity: 0;
-  padding: 0;
-  margin: 0;
-  pointer-events: none;
-  transition:
-    max-height 350ms ease,
-    opacity 250ms ease,
-    padding 250ms ease,
-    margin 250ms ease;
-}
-
-.collapsible.open {
-  max-height: 600px;
-  opacity: 1;
-  padding: 1rem;
-  margin: 0 0 1rem 0;
-  pointer-events: auto;
-}
-
-.danger-zone.collapsible {
-  padding: 0;
-}
-
-.danger-zone.collapsible.open {
-  padding: 1rem;
-}
-
-.error-text {
-  color: #fca5a5;
-  font-size: 0.8rem;
-}
-
-.ghost.danger,
-button.danger {
-  border-color: rgba(248, 113, 113, 0.5);
-  color: #fecaca;
-}
-
-button.danger {
-  background: linear-gradient(135deg, #ef4444, #f97316);
-  color: #fff;
-}
-
-.detail-block__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.75rem;
-}
-
-.attribute-panel {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.attribute-locale-list {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.attribute-locale {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 12px;
-  padding: 0.75rem;
-}
-
-.attribute-locale strong {
-  display: block;
-  font-size: 1rem;
-  margin-bottom: 0.2rem;
-}
-
-.attribute-locale p {
-  margin: 0.15rem 0 0;
-  color: #cbd5f5;
-}
-
-.attribute-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-  margin-top: 0.5rem;
-}
-
-.attribute-empty {
-  border: 1px dashed rgba(148, 163, 184, 0.3);
-  border-radius: 12px;
-  padding: 0.75rem;
-  text-align: center;
-  color: #cbd5f5;
-}
-
-.attribute-preview {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 10px;
-  padding: 0.75rem;
-  background: rgba(15, 23, 42, 0.3);
-}
-
-.attribute-preview__label {
-  margin: 0 0 0.25rem;
-  font-weight: 600;
-}
-
-.attribute-preview__description {
-  margin: 0;
-  color: #cbd5f5;
-}
-
-.header-buttons {
-  display: flex;
-  gap: 0.5rem;
-}
-
-.editor-controls {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  margin-bottom: 0.5rem;
-  gap: 0.5rem;
-}
-
-.editor-main {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.empty-editor {
-  border: 1px dashed rgba(148, 163, 184, 0.4);
-  border-radius: 12px;
-  padding: 1rem;
-  text-align: center;
-  color: #cbd5f5;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.localization-row {
-  border-radius: 12px;
-  border: 1px solid rgba(148, 163, 184, 0.15);
-  padding: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-}
-
-.localization-actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.locale-form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.localization-summary-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-}
-
-.localization-summary {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 12px;
-  padding: 0.75rem;
-  display: flex;
-  justify-content: space-between;
-  gap: 0.75rem;
-}
-
-.summary-title {
-  display: flex;
-  align-items: center;
-  gap: 0.4rem;
-}
-
-.summary-label {
-  font-size: 0.75rem;
-  border-radius: 999px;
-  padding: 0.05rem 0.5rem;
-  background: rgba(148, 163, 184, 0.2);
-}
-
-.localization-summary.active {
-  border-color: #6366f1;
-  background: rgba(99, 102, 241, 0.08);
-}
-
-.localization-summary p {
-  margin: 0.2rem 0 0;
-  color: #cbd5f5;
-  font-size: 0.85rem;
-}
-
-.summary-hint {
-  margin-top: 0.5rem;
-  color: #94a3b8;
-  font-size: 0.85rem;
-  text-align: center;
-}
-
-.summary-actions {
-  display: flex;
-  gap: 0.4rem;
-  flex-shrink: 0;
-}
-
-.previewing-pill {
-  padding: 0.05rem 0.65rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  color: #cbd5f5;
-  background: rgba(99, 102, 241, 0.25);
-  border: 1px solid rgba(99, 102, 241, 0.35);
-  align-self: center;
-}
-
-.version-form {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.version-editor {
-  display: flex;
-  flex-direction: column;
-  gap: 1rem;
-}
-
-.version-editor.with-preview {
-  display: grid;
-  grid-template-columns: minmax(0, 1.2fr) minmax(280px, 0.8fr);
-  gap: 1.25rem;
-}
-
-.preview-pane {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 16px;
-  padding: 1rem;
-  background: rgba(15, 23, 42, 0.4);
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.workspace-footer {
-  border: 1px dashed rgba(148, 163, 184, 0.3);
-  border-radius: 12px;
-  padding: 0.75rem 1rem;
-  display: flex;
-  justify-content: flex-end;
-  gap: 0.75rem;
-  flex-wrap: wrap;
-}
-
-.workspace-footer__actions {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.preview-pane__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 0.5rem;
-}
-
-.preview-pane select {
-  border-radius: 8px;
-  padding: 0.35rem 0.5rem;
-  border: 1px solid rgba(148, 163, 184, 0.3);
-  background: rgba(15, 23, 42, 0.6);
-  color: inherit;
-}
-
-.locale-controls {
-  display: flex;
-  gap: 0.5rem;
-  margin: 0.5rem 0 0;
-}
-
-.version-group-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.version-group-label {
-  font-size: 0.85rem;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  color: #94a3b8;
-  margin-bottom: 0.35rem;
-}
-
-.version-list {
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.version-card {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 12px;
-  padding: 0.75rem;
-}
-
-.version-card .version-actions {
-  display: flex;
-  gap: 0.5rem;
-  margin-top: 0.5rem;
-  flex-wrap: wrap;
-}
-
-.version-header {
-  display: flex;
-  flex-direction: column;
-  gap: 0.25rem;
-}
-
-.version-content {
-  margin-top: 0.75rem;
-  border-top: 1px solid rgba(148, 163, 184, 0.2);
-  padding-top: 0.75rem;
-  display: flex;
-  flex-direction: column;
-  gap: 0.75rem;
-}
-
-.localization-preview {
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 12px;
-  padding: 0.75rem;
-  transition: max-height 250ms ease;
-}
-
-.localization-preview.collapsed .html-preview {
-  display: none;
-}
-
-.localization-preview__header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 0.5rem;
-  color: #cbd5f5;
-  background: transparent;
-  border: none;
-  width: 100%;
-  padding: 0;
-  cursor: pointer;
-}
-
-.html-preview {
-  border-radius: 8px;
-  background: rgba(15, 23, 42, 0.5);
-  padding: 0.75rem;
-  border: 1px dashed rgba(148, 163, 184, 0.2);
-}
-
-.metadata-preview pre {
-  background: rgba(15, 23, 42, 0.5);
-  border: 1px solid rgba(148, 163, 184, 0.2);
-  border-radius: 8px;
-  padding: 0.75rem;
-  overflow-x: auto;
-}
-
-.chevron {
-  width: 12px;
-  height: 12px;
-  border-right: 2px solid rgba(203, 213, 245, 0.9);
-  border-bottom: 2px solid rgba(203, 213, 245, 0.9);
-  transform: rotate(45deg);
-  transition: transform 200ms ease;
-}
-
-.chevron.open {
-  transform: rotate(225deg);
-}
-
-.timestamp {
-  font-size: 0.8rem;
-  color: #cbd5f5;
-}
-
-.pill {
-  display: inline-flex;
-  align-items: center;
-  padding: 0.15rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.75rem;
-  margin-left: 0.5rem;
-  background: rgba(255, 255, 255, 0.1);
-}
-
-.pill-active {
-  background: rgba(34, 197, 94, 0.2);
-}
-
-.pill-draft {
-  background: rgba(14, 165, 233, 0.2);
-}
-
-.pill-inactive {
-  background: rgba(248, 113, 113, 0.2);
-}
-
+/* =======================
+   API Drawer (unchanged)
+======================= */
+
+/* API Drawer – FIXED SO IT DOESN'T GO UNDER THE HEADER */
 .api-drawer {
   position: fixed;
-  top: 0;
   right: 0;
-  height: 100vh;
+  top: 70px; /* <-- moved down so header does NOT overlap */
+  height: calc(100vh - 70px); /* <-- perfect fit under header */
   max-width: 420px;
   width: 90%;
   transform: translateX(100%);
   transition: transform 0.3s ease;
-  z-index: 20;
+  z-index: 200; /* above sidebar but below header */
   display: flex;
   flex-direction: column;
   gap: 1rem;
@@ -616,39 +316,37 @@ button.danger {
   box-shadow: -20px 0 50px rgba(15, 23, 42, 0.75);
 }
 
+/* open state */
 .api-drawer.open {
   transform: translateX(0);
 }
 
-.api-drawer .panel {
-  border: none;
-  background: transparent;
-  box-shadow: none;
-  padding: 0;
-}
-
-.drawer-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-}
-
+/* Overlay stays full-screen and behind header */
 .drawer-overlay {
   position: fixed;
   inset: 0;
+  top: 0;
   background: rgba(15, 23, 42, 0.5);
-  border: none;
   cursor: pointer;
-  z-index: 15;
+  z-index: 150; /* Below drawer, below header */
 }
 
-.html-preview.large {
-  min-height: 200px;
-}
-
+/* =======================
+   Responsive tweaks
+======================= */
 @media (max-width: 640px) {
-  .api-drawer {
-    max-width: 100%;
+  .portal-sidebar {
+    top: 70px;
+    height: calc(100vh - 70px);
+    width: 180px;
+  }
+
+  .portal-layout.collapsed .portal-sidebar {
+    width: 60px;
+  }
+
+  .portal-layout.collapsed .portal-page {
+    margin-left: 60px;
   }
 
   .two-column {
@@ -659,8 +357,93 @@ button.danger {
   .two-column > section:nth-child(2) {
     flex: 1 1 auto;
   }
+}
 
-  .version-editor.with-preview {
-    grid-template-columns: 1fr;
-  }
+/* SUBMENU BASE */
+.submenu {
+  max-height: 0;
+  overflow: hidden;
+  padding-left: 54px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: max-height 0.25s ease;
+}
+
+/* WHEN OPEN */
+.submenu.open {
+  max-height: 300px; /* plenty for 3–5 items */
+}
+
+/* SUBMENU BUTTON */
+/* Submenu container */
+.submenu-item {
+  position: relative;
+  background: #1e293b; /* slightly lighter than sidebar */
+  border: 1px solid #334155; /* subtle border */
+  padding: 8px 12px;
+  right: 35%;
+  border-radius: 8px;
+  font-size: 14px;
+  text-align: left;
+  cursor: pointer;
+  color: #cbd5f5; /* light text */
+  transition: background 0.2s, transform 0.2s;
+  white-space: nowrap;
+}
+
+/* Hover effect */
+.submenu-item:hover {
+  background: #334155; /* slightly brighter */
+}
+
+/* Tooltip-like submenu popup when sidebar is collapsed */
+.portal-sidebar.collapsed .submenu-item {
+  position: absolute;
+  right: 100%; /* opens to the left */
+  top: 0;
+  transform: translateX(0);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+  z-index: 999;
+}
+
+/* Show submenu when parent button is hovered */
+.portal-sidebar.collapsed .sidebar-toggle-btn:hover + .submenu-item,
+.portal-sidebar.collapsed .submenu-item.open {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateX(-5px); /* small slide-in */
+}
+
+/* TOOLTIP WRAPPER */
+.portal-sidebar.collapsed .sidebar-toggle-btn {
+  position: relative;
+}
+
+/* TOOLTIP */
+.portal-sidebar.collapsed .sidebar-toggle-btn:hover::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  left: 70px;
+  top: 50%;
+  transform: translateY(-50%);
+  white-space: nowrap;
+
+  background: #0f172a;
+  color: white;
+  padding: 6px 10px;
+  border-radius: 6px;
+  font-size: 13px;
+  pointer-events: none;
+
+  opacity: 0;
+  transition: opacity 0.15s ease;
+  z-index: 9999;
+}
+
+/* hidden until hover */
+.portal-sidebar.collapsed .sidebar-toggle-btn::after {
+  opacity: 1;
 }

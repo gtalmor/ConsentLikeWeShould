@@ -59,6 +59,7 @@
   display: grid;
   grid-template-columns: 2fr auto;
   gap: 1rem;
+  align-items: start;
 }
 
 .form-vertical {
@@ -209,4 +210,28 @@ button:disabled {
     justify-content: space-between;
     align-items: flex-start;
   }
+}
+
+.generate-key-btn {
+  background-color: #007bff;
+  color: white;
+  padding: 0 14px;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  transition: background 0.2s ease;
+  line-height: 1;
+  height: 40px; /* <<< matches input */
+}
+
+/* Hover only when not disabled */
+.generate-key-btn:not(:disabled):hover {
+  background-color: #0056b3;
+}
+
+/* Disabled state */
+.generate-key-btn:disabled {
+  background-color: #cccccc;
+  cursor: not-allowed;
 }

@@ -86,7 +86,7 @@ export function ApiKeyManager({ onError }: Props) {
             onChange={(event) => setLabel(event.target.value)}
           />
         </label>
-        <button type="submit" disabled={busy || !label.trim()}>
+        <button type="submit" className="generate-key-btn" disabled={busy || !label.trim()}>
           Generate key
         </button>
       </form>
