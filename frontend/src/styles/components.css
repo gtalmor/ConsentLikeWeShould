@@ -59,7 +59,7 @@
   display: grid;
   grid-template-columns: 2fr auto;
   gap: 1rem;
-  align-items: start;
+  align-items: end;
 }
 
 .form-vertical {
@@ -215,14 +215,14 @@ button:disabled {
 .generate-key-btn {
   background-color: #007bff;
   color: white;
-  padding: 0 14px;
+  padding: 7px 1.25rem;
   border: none;
   border-radius: 8px;
   font-size: 14px;
   cursor: pointer;
   transition: background 0.2s ease;
-  line-height: 1;
-  height: 40px; /* <<< matches input */
+  line-height: 1.2;
+  height: auto; /* <<< matches input */
 }
 
 /* Hover only when not disabled */
